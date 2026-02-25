@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nort Portal — NAV to AutoQuotes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ec;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --border: #e0dbd0;
+  --ink: #1a1814;
+  --ink2: #6b6560;
+  --ink3: #a09a92;
+  --accent: #c84b2f;
+  --accent2: #2f7dc8;
+  --green: #2a7a4b;
+  --amber: #b87316;
+  --red: #c84b2f;
+  --syne: 'Syne', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --shadow: 0 1px 3px rgba(26,24,20,0.08), 0 4px 16px rgba(26,24,20,0.06);
+  --shadow-lg: 0 4px 6px rgba(26,24,20,0.06), 0 12px 40px rgba(26,24,20,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  min-height: 100vh;
+}
+
+/* Subtle paper texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px 100px;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 48px 0 40px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.logo-area h1 {
+  font-family: var(--syne);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.logo-area h1 span { color: var(--accent); }
+
+.logo-area .tagline {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink2);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+.version-pill {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--ink3);
+  background: var(--surface);
+}
+
+/* ── STEP INDICATOR ── */
+.steps {
+  display: flex;
+  gap: 0;
+  margin-bottom: 40px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.step {
+  flex: 1;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-right: 1px solid var(--border);
+  opacity: 0.4;
+  transition: opacity 0.3s;
+}
+.step:last-child { border-right: none; }
+.step.active { opacity: 1; }
+.step.done { opacity: 0.7; }
+
+.step-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+.step.active .step-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.step.done .step-num {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.step-label {
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--syne);
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface2);
+}
+
+.card-title {
+  font-family: var(--syne);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.card-body { padding: 24px; }
+
+/* ── UPLOAD ZONE ── */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 6px;
+  padding: 56px 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--surface2);
+}
+.upload-zone:hover, .upload-zone.over {
+  border-color: var(--accent);
+  background: #fdf5f3;
+}
+.upload-zone.over { transform: scale(1.01); }
+.upload-zone input { display: none; }
+
+.upload-icon {
+  font-size: 40px;
+  margin-bottom: 14px;
+  display: block;
+  transition: transform 0.2s;
+}
+.upload-zone:hover .upload-icon { transform: translateY(-4px); }
+
+.upload-title {
+  font-family: var(--syne);
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.upload-sub {
+  font-size: 13px;
+  color: var(--ink2);
+  font-family: var(--mono);
+}
+
+/* ── ALERT BANNER ── */
+.alert {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin-top: 12px;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+}
+.alert.show { display: flex; }
+.alert-ok { background: #f0faf4; border: 1px solid #a8d8bc; color: var(--green); }
+.alert-warn { background: #fdf8f0; border: 1px solid #e8cc8a; color: var(--amber); }
+.alert-err { background: #fdf2f0; border: 1px solid #e8b0a0; color: var(--red); }
+.alert-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: currentColor; }
+
+/* ── PROJECT INFO PANEL ── */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.info-field {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+.info-field.span2 { grid-column: span 2; }
+.info-field.span3 { grid-column: span 3; }
+
+.info-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.info-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.info-value.mono { font-family: var(--mono); font-size: 13px; }
+.info-value.accent { color: var(--accent); font-weight: 600; }
+.info-value.green { color: var(--green); }
+.info-value.amber { color: var(--amber); }
+
+/* ── GAS / VOLTAGE CONFIRM ── */
+.confirm-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.confirm-group {
+  flex: 1;
+  min-width: 200px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+}
+.confirm-group label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink2);
+  margin-bottom: 8px;
+}
+.confirm-group select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.confirm-group select:focus { outline: none; border-color: var(--accent); }
+
+.detected-tag {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #f0faf4;
+  color: var(--green);
+  border: 1px solid #a8d8bc;
+}
+.detected-tag.not-found {
+  background: #fdf8f0;
+  color: var(--amber);
+  border-color: #e8cc8a;
+}
+
+/* ── LINE ITEMS TABLE ── */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+thead tr {
+  background: var(--surface2);
+}
+th {
+  padding: 10px 14px;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink2);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafaf8; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.tag-green { background: #f0faf4; color: var(--green); border: 1px solid #c0e8d0; }
+.tag-amber { background: #fdf8f0; color: var(--amber); border: 1px solid #e8cc8a; }
+.tag-red   { background: #fdf2f0; color: var(--red);   border: 1px solid #e8c0b0; }
+.tag-blue  { background: #f0f6fd; color: var(--accent2); border: 1px solid #b0cce8; }
+.tag-gray  { background: var(--surface2); color: var(--ink2); border: 1px solid var(--border); }
+
+td.td-line { font-family: var(--mono); font-size: 11px; color: var(--ink2); }
+td.td-mfr  { font-family: var(--syne); font-size: 12px; font-weight: 700; color: var(--accent); }
+td.td-model{ font-family: var(--mono); font-size: 11px; }
+td.td-qty  { font-family: var(--mono); font-size: 11px; text-align: center; }
+td.td-price{ font-family: var(--mono); font-size: 11px; text-align: right; }
+td.td-desc { color: var(--ink2); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* unknown row highlight */
+tr.row-unknown td { background: #fffaf8; }
+tr.row-unknown td.td-mfr { color: var(--red); }
+
+/* ── UNKNOWN PREFIXES ── */
+.unknown-panel {
+  display: none;
+  margin-top: 16px;
+  border: 1px solid #e8c0b0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.unknown-panel.show { display: block; }
+.unknown-panel-header {
+  background: #fdf2f0;
+  padding: 12px 16px;
+  font-family: var(--syne);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--red);
+  border-bottom: 1px solid #e8c0b0;
+}
+.unknown-panel-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+.unknown-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.unknown-prefix-badge {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 5px 12px;
+  color: var(--red);
+  min-width: 60px;
+  text-align: center;
+}
+.unknown-example { font-family: var(--mono); font-size: 11px; color: var(--ink3); }
+.unknown-input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink);
+  width: 160px;
+  transition: border-color 0.2s;
+}
+.unknown-input:focus { outline: none; border-color: var(--accent); }
+.unknown-input::placeholder { color: var(--ink3); }
+.unknown-resolved { font-family: var(--mono); font-size: 11px; color: var(--green); }
+
+/* ── CHECKLIST ── */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checklist-section-title {
+  font-family: var(--syne);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 16px;
+  margin-bottom: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.checklist-section-title:first-child { margin-top: 0; }
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 13px;
+}
+.checklist-item.flagged {
+  background: #fdf8f0;
+  border-color: #e8cc8a;
+}
+.checklist-check {
+  width: 18px; height: 18px;
+  border: 1.5px solid var(--border);
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.checklist-check:hover { border-color: var(--accent); }
+.checklist-check.checked {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.checklist-check.checked::after { content: '✓'; font-size: 11px; }
+
+.checklist-text { flex: 1; line-height: 1.5; }
+.checklist-text strong { font-weight: 600; }
+.checklist-text .sub { font-family: var(--mono); font-size: 11px; color: var(--ink2); margin-top: 2px; }
+
+/* ── CSV PREVIEW ── */
+.csv-box {
+  background: #1a1814;
+  border-radius: 6px;
+  padding: 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #c8c0b0;
+  max-height: 220px;
+  overflow-y: auto;
+  line-height: 1.8;
+  white-space: pre;
+}
+.csv-box::-webkit-scrollbar { width: 4px; }
+.csv-box::-webkit-scrollbar-track { background: #2a2820; }
+.csv-box::-webkit-scrollbar-thumb { background: #4a4840; border-radius: 2px; }
+
+/* ── BUTTONS ── */
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.btn {
+  font-family: var(--syne);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 12px 24px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.01em;
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 2px 8px rgba(200,75,47,0.3);
+}
+.btn-primary:hover { background: #b03a20; box-shadow: 0 4px 16px rgba(200,75,47,0.4); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink2);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--ink2); color: var(--ink); }
+.btn-download {
+  background: var(--green);
+  color: white;
+  box-shadow: 0 2px 8px rgba(42,122,75,0.3);
+  display: none;
+}
+.btn-download:hover { background: #1e6038; transform: translateY(-1px); }
+.btn-print {
+  background: var(--accent2);
+  color: white;
+  box-shadow: 0 2px 8px rgba(47,125,200,0.3);
+  display: none;
+}
+.btn-print:hover { background: #1a5fa0; transform: translateY(-1px); }
+
+/* ── SUMMARY BAR ── */
+.summary-bar {
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.summary-bar.show { display: grid; }
+.summary-cell {
+  background: var(--surface);
+  padding: 14px 18px;
+  text-align: center;
+}
+.summary-num {
+  font-family: var(--syne);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.summary-num.ok { color: var(--green); }
+.summary-num.warn { color: var(--amber); }
+.summary-num.err { color: var(--red); }
+.summary-num.neutral { color: var(--ink); }
+.summary-label { font-size: 11px; color: var(--ink2); font-family: var(--mono); }
+
+/* ── HIDDEN SECTIONS ── */
+.section { display: none; }
+.section.show { display: block; }
+
+/* ── PRINT STYLES ── */
+@media print {
+  body { background: white; }
+  body::before { display: none; }
+  header, .steps, #uploadCard, #lineCard, #csvCard, .btn-row, .version-pill { display: none !important; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+  .checklist-check { border: 1px solid #999; }
+  .csv-box { display: none; }
+}
+
+/* ── ANIMATIONS ── */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate { animation: slideUp 0.35s ease forwards; }
+
+/* ── PASSWORD GATE ── */
+#passwordGate {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#passwordGate.hidden { display: none; }
+
+.gate-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  padding: 48px 40px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+
+.gate-logo {
+  font-family: var(--syne);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+.gate-logo span { color: var(--accent); }
+
+.gate-sub {
+  font-size: 12px;
+  color: var(--ink3);
+  font-family: var(--mono);
+  margin-bottom: 32px;
+}
+
+.gate-input-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.gate-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--ink);
+  text-align: center;
+  letter-spacing: 0.12em;
+  transition: border-color 0.2s;
+}
+.gate-input:focus { outline: none; border-color: var(--accent); }
+.gate-input.shake {
+  animation: shake 0.35s ease;
+  border-color: var(--red);
+}
+
+.gate-btn {
+  width: 100%;
+  font-family: var(--syne);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 12px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 2px 8px rgba(200,75,47,0.3);
+  transition: all 0.15s;
+  letter-spacing: 0.02em;
+}
+.gate-btn:hover { background: #b03a20; transform: translateY(-1px); }
+
+.gate-error {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--red);
+  margin-top: 10px;
+  min-height: 16px;
+  transition: opacity 0.2s;
+}
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-8px); }
+  40%      { transform: translateX(8px); }
+  60%      { transform: translateX(-5px); }
+  80%      { transform: translateX(5px); }
+}
+</style>
+</head>
+<body>
+
+<!-- ── PASSWORD GATE ── -->
+<div id="passwordGate">
+  <div class="gate-box">
+    <div class="gate-logo">Nort <span>Portal</span></div>
+    <div class="gate-sub">internal access only</div>
+    <div class="gate-input-wrap">
+      <input class="gate-input" id="gateInput" type="password" placeholder="password" autocomplete="off" />
+    </div>
+    <button class="gate-btn" id="gateBtn">Enter →</button>
+    <div class="gate-error" id="gateError"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header>
+  <div class="logo-area">
+    <h1>Nort <span>Portal</span></h1>
+    <div class="tagline">NAV Sales Quote → AutoQuotes Import</div>
+  </div>
+  <span class="version-pill">v2.3</span>
+</header>
+
+<!-- Step indicator -->
+<div class="steps" id="stepBar">
+  <div class="step active" id="step1"><div class="step-num">1</div><div class="step-label">Upload</div></div>
+  <div class="step" id="step2"><div class="step-num">2</div><div class="step-label">Review</div></div>
+  <div class="step" id="step3"><div class="step-num">3</div><div class="step-label">Confirm</div></div>
+  <div class="step" id="step4"><div class="step-num">4</div><div class="step-label">Export</div></div>
+</div>
+
+<!-- ── STEP 1: UPLOAD ── -->
+<div id="uploadCard" class="card">
+  <div class="card-header">
+    <div class="card-title">Upload NAV Sales Quote</div>
+  </div>
+  <div class="card-body">
+    <div class="upload-zone" id="dropZone">
+      <span class="upload-icon">📄</span>
+      <div class="upload-title">Drop your NAV export here</div>
+      <div class="upload-sub">.xml file exported from Microsoft Dynamics NAV</div>
+      <input type="file" id="fileInput" accept=".xml">
+    </div>
+    <div class="alert" id="alertBanner">
+      <div class="alert-dot"></div>
+      <span id="alertText"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ── STEP 2: PROJECT INFO + REVIEW ── -->
+<div class="section" id="reviewSection">
+
+  <!-- Project info -->
+  <div class="card animate" id="projectCard">
+    <div class="card-header">
+      <div class="card-title">Project Information</div>
+      <span id="quoteNumBadge" class="tag tag-blue"></span>
+    </div>
+    <div class="card-body">
+      <div class="info-grid" id="infoGrid"></div>
+    </div>
+  </div>
+
+  <!-- Gas & Voltage confirm -->
+  <div class="card animate" id="utilityCard">
+    <div class="card-header">
+      <div class="card-title">Utilities — Confirm Before Import</div>
+    </div>
+    <div class="card-body">
+      <div class="confirm-row">
+        <div class="confirm-group">
+          <label>Gas Type</label>
+          <select id="gasSelect">
+            <option value="NG">Natural Gas</option>
+            <option value="LP">Propane / LP</option>
+            <option value="NONE">No Gas Items</option>
+          </select>
+          <div class="detected-tag" id="gasDetected"></div>
+        </div>
+        <div class="confirm-group">
+          <label>Primary Voltage</label>
+          <select id="voltSelect">
+            <option value="120">120v</option>
+            <option value="208">208v</option>
+            <option value="240">240v</option>
+            <option value="208/240">208/240v</option>
+            <option value="MIXED">Mixed (see checklist)</option>
+          </select>
+          <div class="detected-tag" id="voltDetected"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary bar -->
+  <div class="summary-bar" id="summaryBar">
+    <div class="summary-cell"><div class="summary-num neutral" id="sumTotal">0</div><div class="summary-label">Line Items</div></div>
+    <div class="summary-cell"><div class="summary-num ok" id="sumMapped">0</div><div class="summary-label">Auto-Mapped</div></div>
+    <div class="summary-cell"><div class="summary-num warn" id="sumFlagged">0</div><div class="summary-label">Need AQ Selection</div></div>
+    <div class="summary-cell"><div class="summary-num err" id="sumUnknown">0</div><div class="summary-label">Unknown Prefix</div></div>
+  </div>
+
+  <!-- Line items -->
+  <div class="card animate" id="lineCard">
+    <div class="card-header">
+      <div class="card-title">Line Items</div>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Line #</th>
+              <th>Manufacturer</th>
+              <th>Model</th>
+              <th>Stripped</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="lineBody"></tbody>
+        </table>
+      </div>
+      <!-- Unknown prefixes -->
+      <div class="unknown-panel" id="unknownPanel">
+        <div class="unknown-panel-header">⚠ Unknown Vendor Prefixes — Enter AQ Nicknames to Continue</div>
+        <div class="unknown-panel-body" id="unknownBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" id="generateBtn" disabled>Generate AQCSV & Checklist →</button>
+    <button class="btn btn-secondary" id="resetBtn">Start Over</button>
+  </div>
+
+</div>
+
+<!-- ── STEP 3+4: OUTPUT ── -->
+<div class="section" id="outputSection">
+
+  <!-- Checklist -->
+  <div class="card animate" id="checklistCard">
+    <div class="card-header">
+      <div class="card-title">Import Checklist</div>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--ink2);">Complete in AQ after import</span>
+    </div>
+    <div class="card-body">
+      <div class="checklist" id="checklistBody"></div>
+    </div>
+  </div>
+
+  <!-- AQCSV output -->
+  <div class="card animate" id="csvCard">
+    <div class="card-header">
+      <div class="card-title">AQCSV Output</div>
+      <span id="csvLineCount" style="font-family:var(--mono);font-size:11px;color:var(--ink2);"></span>
+    </div>
+    <div class="card-body">
+      <div class="csv-box" id="csvBox"></div>
+      <div class="btn-row">
+        <button class="btn btn-download" id="downloadBtn">↓ Download AQCSV</button>
+        <button class="btn btn-print" id="printBtn">🖨 Print Checklist</button>
+        <button class="btn btn-secondary" id="resetBtn2">Start Over</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// MANUFACTURER DATABASE v2.3 — COMPLETE A-Z
+// Sources: NAV vendor master (001-999) + AQ project files (A-Z confirmed)
+// 260+ NAV prefix mappings | 340+ AQ nicknames
+// [aqNickname, fullName, navPrefixes[]]
+// ═══════════════════════════════════════════════════════════════════════════
+const MFR_DB = [
+  // ── # ──
+  ["1515","1515 Design",[]],
+  ["3M","3M Purification",[]],
+  // ── A ──
+  ["AAAFurni","AAA Furniture Wholesale",[]],
+  ["AARCO","AARCO",[]],
+  ["ABCPro","ABC Pro",[]],
+  ["ADS","American Dish",["913"]],
+  ["AMEAGLE","American Eagle",[]],
+  ["AMPTO","AMPTO",[]],
+  ["APW","APW Wyott (Middleby)",["011"]],
+  ["ATS","ATS MFG",[]],
+  ["AUTECUSA","AUTEC",[]],
+  ["Accutemp","AccuTemp",["087"]],
+  ["Adande","Adande",["453"]],
+  ["Admiral","Admiral Craft",[]],
+  ["AdvGour","CIAM USA",[]],
+  ["Advance","Advance Tabco",["009","161"]],
+  ["Advanced","Advanced Gourmet Equipment",[]],
+  ["Aero","AERO",[]],
+  ["Alegacy","Alegacy",[]],
+  ["Alexandr","Alexander Industries",[]],
+  ["Alfa","Alfa International",["433"]],
+  ["AllPoint","AllPoints",[]],
+  ["Allinox","Allinox USA Inc.",[]],
+  ["Alpine","Alpine Industries",[]],
+  ["AltoSham","Alto-Shaam",["139"]],
+  ["AmDryer","American Dryer",["155"]],
+  ["AmPanel","American Panel",["250"]],
+  ["AmRange","American Range",["386"]],
+  ["Amana","ACP",["397"]],
+  ["AmerChef","American Chef Canada",[]],
+  ["Ameri","AmeriKooler",["258","401"]],
+  ["Ammetcrf","American Metalcraft",["166"]],
+  ["Anchor","Anchor",[]],
+  ["Anets","ANETS (Middleby)",[]],
+  ["Antunes","Antunes",["085"]],
+  ["Arcoblno","Arcobaleno",[]],
+  ["Arctic","Arctic Industries",[]],
+  ["ArcticAr","Arctic Air",["150"]],
+  ["Ariane","Ariane",[]],
+  ["ArtMrble","Art Marble",["628"]],
+  ["Asber","Asber",["077"]],
+  ["AtlantaB","Atlanta Booth and Chair",[]],
+  ["Atlas","Atlas Metal",[]],
+  ["Atosa","Atosa USA, Inc.",[]],
+  ["Avtec","Avtec",[]],
+  ["Axia","Axia",[]],
+  ["Axis","Axis Designs",[]],
+  // ── B ──
+  ["BASELTUS","Baselite",[]],
+  ["BFM","BFM",[]],
+  ["BKResrce","BK Resources",[]],
+  ["BOFCOR","BOF Corp",[]],
+  ["BOSKA","BOSKA",[]],
+  ["BOTINKIT","BOTINKIT",[]],
+  ["BSG","Biozone Scientific",[]],
+  ["BSILLC","BSI",[]],
+  ["BakeMax","BakeMax (TVI)",[]],
+  ["BakersPr","Bakers Pride (Middleby)",["455"]],
+  ["Bauscher","Bauscher Hepp",["544"]],
+  ["Baxter","Baxter",["422"]],
+  ["Beech","Beech Ovens (Middleby)",[]],
+  ["Belshaw","Belshaw",["797"]],
+  ["Berkel","Berkel",["105"]],
+  ["Berner","Berner",["022"]],
+  ["BestCoff","Best Coffee Gear",[]],
+  ["BevAir","Beverage Air",["118"]],
+  ["BevFact","Beverage Factory",[]],
+  ["Bevles","BevLes Company",[]],
+  ["Bi-Line","Bi-Line",["465"]],
+  ["Bisetti","Bisetti USA",[]],
+  ["Bissell","Bissell",[]],
+  ["Bizerba","Bizerba",["554"]],
+  ["Blakslee","Blakeslee",["156"]],
+  ["Blendtec","Blendtec",["525","548","579"]],
+  ["Blodgett","Blodgett (Middleby)",["015","421","661"]],
+  ["Bloomfld","Bloomfield (Middleby)",[]],
+  ["BlueAir","Blue Air",[]],
+  ["Bobrick","Bobrick",["016"]],
+  ["BonChef","Bon Chef",["017"]],
+  ["Broaster","Broaster",[]],
+  ["BrunnerU","Brunner Anliker",[]],
+  ["Brvllcom","Breville Commercial",["811"]],
+  ["Bunn","BUNN",["021","533","575"]],
+  // ── C ──
+  ["CACChina","CACChina",[]],
+  ["CAI","Citrus America Inc.",[]],
+  ["CARPIGIA","Carpigiani",["309"]],
+  ["CDN","CDN",[]],
+  ["CHURCHIL","Churchill China",[]],
+  ["CMADish","CMA Dishmachines",["527"]],
+  ["CSP","Commercial Seating Products",[]],
+  ["Cactus","Cactus",[]],
+  ["Cadco","Cadco",["516"]],
+  ["Caddy","Caddy",[]],
+  ["Cal-Mil","Cal-Mil",["151"]],
+  ["Cambro","Cambro",["144"]],
+  ["Cameo","Cameo China Tableware USA",[]],
+  ["CaptvAir","Captive-Aire",["443"]],
+  ["Cardinal","Cardinal",[]],
+  ["Carlisle","CFS Brands",["028"]],
+  ["CartrHof","Carter-Hoffmann (Middleby)",["503"]],
+  ["Centaur","Centaur",[]],
+  ["Champion","Champion",["462"]],
+  ["Channel","Channel",["148"]],
+  ["Chef'n","Chef'n",[]],
+  ["ChefMast","Chef Master",[]],
+  ["ChefSpec","Chef Specialties",[]],
+  ["Chicago","Chicago Metallic",["225","555"]],
+  ["Chilewic","Chilewich",["550"]],
+  ["ChoiceEq","Choice Equipment",[]],
+  ["Cimbali","Cimbali",[]],
+  ["Clevland","Cleveland",["109"]],
+  ["ComCastl","Comstock-Castle",["025"]],
+  ["ConRefr","Continental Refrigerator",["160"]],
+  ["Concordi","Concordia (Middleby)",[]],
+  ["Convothe","Convotherm",["768"]],
+  ["CookTek","CookTek (Middleby)",[]],
+  ["Cookshac","Cookshack",["848"]],
+  ["Cornel","Cornelius",[]],
+  ["CresCor","Cres Cor",["546"]],
+  ["CrownBra","1880 Hospitality",["370"]],
+  ["CrownVer","Crown Verity",["828"]],
+  ["Curtron","Curtron",["583"]],
+  // ── D ──
+  ["Dart","Dart",["638"]],
+  ["Delfield","Delfield",["032"]],
+  ["Dexter","Dexter",["135"]],
+  ["Dinex","Dinex",["171"]],
+  ["DispRite","Dispense-Rite",["472"]],
+  ["Display","IDW",[]],
+  ["Dormont","Dormont",["187"]],
+  ["DoughXps","DoughXpress",["257"]],
+  ["Doyon","Doyon (Middleby)",["013"]],
+  ["Duke","Duke",["066","212"]],
+  ["Dukers","Dukers Appliance Co",["060"]],
+  ["Dynamic","Dynamic USA",["048"]],
+  // ── E ──
+  ["Eagle","Eagle Group",["241"]],
+  ["Eastern","Eastern Tabletop",["969"]],
+  ["Edlund","Edlund",["034"]],
+  ["ElecKelv","Kelvinator Commercial",[]],
+  ["Electro","Electrolux Professional",["131","136","167","238","260","454","514","520","823","824","988"]],
+  ["Entree","Entree",[]],
+  ["Equipex","Equipex",["569"]],
+  ["Eurodib","Eurodib USA",["027"]],
+  ["Everest","Everest Refrigeration",["545"]],
+  ["Everpure","Everpure",["149"]],
+  ["Evo","Evo America (Middleby)",["785"]],
+  ["Excellen","Excellence Industries",[]],
+  // ── F ──
+  ["FORSCHNR","Victorinox Swiss Army",["037"]],
+  ["FOH","Front of House",[]],
+  ["FWE","FWE / Food Warming Equipment Co.",["219"]],
+  ["Fagor","Fagor Dishwashing",["216"]],
+  ["FagorRef","Fagor Refrigeration",[]],
+  ["Federal","Federal Industries",["204"]],
+  ["Fetco","FETCO",["766"]],
+  ["Firex","Firex (Middleby)",[]],
+  ["Fisher","Fisher Manufacturing",["696"]],
+  ["FlashFur","Flash Furniture",["916"]],
+  ["Follett","Follett Products (Middleby)",["608"]],
+  ["Forbes","Forbes Industries",["650"]],
+  ["Frosty","Frosty Factory",["467"]],
+  ["Frymas","Frymaster/Dean",["006","817"]],
+  // ── G ──
+  ["GARUSR","Garland Commercial Ranges",["451"]],
+  ["GBSUS","Angelo PO",[]],
+  ["GET","GET Enterprises",["284"]],
+  ["GSWUSA","GSW USA",[]],
+  ["GTI","GTI Designs",[]],
+  ["General","General",[]],
+  ["GilesEnt","Giles",["110"]],
+  ["Glastndr","Glastender",["679"]],
+  ["GlobRef","Global Refrigeration",[]],
+  ["GlobalSo","Global Solutions by Nemco",[]],
+  ["Globe","Globe (Middleby)",["147","605"]],
+  ["GoldMed","Gold Medal",["231"]],
+  ["Grindmst","Crathco-UNIC",[]],
+  ["Groen","Groen",[]],
+  // ── H ──
+  ["Halco","Browne USA",["158","991"]],
+  ["HamBeach","Hamilton Beach",["041"]],
+  ["Hamilton","Hamilton Beach",[]],
+  ["Hatco","Hatco",["042","387"]],
+  ["HennyPny","Henny Penny",["540","892"]],
+  ["Hestan","Hestan",["915"]],
+  ["Hillside","A Bar Above",[]],
+  ["Hobart","Hobart",["014","206","365","435","536","617"]],
+  ["Hollowic","Hollowick/Steelite",[]],
+  ["Hoshizak","Hoshizaki",["099","440","441","942"]],
+  ["Howard","Howard-McCray",["367"]],
+  ["Hubbell","Hubbell",[]],
+  ["Hubert","Hubert",["974"]],
+  ["Hussmann","Hussmann",["210"]],
+  // ── I ──
+  ["ITVIce","ITV Ice Makers",["362"]],
+  ["Iceomatc","Ice-O-Matic",["159"]],
+  ["Icetro","Icetro (Middleby)",["457"]],
+  ["ImberaUS","Imbera USA",[]],
+  ["Imperial","Imperial (Middleby)",["406"]],
+  ["InSink","InSinkErator",["023"]],
+  ["Insinger","Insinger",["404"]],
+  ["Irinox","Irinox",["992"]],
+  // ── J ──
+  ["JRC","Chef Revival",["709"]],
+  ["Jackson","Jackson WWS",[]],
+  ["Jade","Jade (Middleby)",["532"]],
+  ["JohnBoos","John Boos",["416"]],
+  // ── K ──
+  ["Internal","Internal Ref",[]],
+  ["Kloppen","Kloppenberg Products, LLC (Middleby)",[]],
+  ["KoalaB","Koala",["107"]],
+  ["Koldraft","Kold-Draft",["657"]],
+  ["Kolpak","Kolpak",["093"]],
+  ["Koolaire","Koolaire",["700"]],
+  ["Koolmore","Koolmore",[]],
+  ["Krowne","Krowne",["381"]],
+  ["KtchnAid","KitchenAid",["726","912"]],
+  // ── L ──
+  ["L2F","L2F (Middleby)",[]],
+  ["Lakeside","Lakeside",["121"]],
+  ["Lang","Lang (Middleby)",["360"]],
+  ["Libbey","Libbey",["634"]],
+  ["Lincoln","Lincoln",["054"]],
+  ["Lodge","Lodge",["261"]],
+  // ── M ──
+  ["MIDMARSH","Middleby Marshall",[]],
+  ["MVP","MVP Group",[]],
+  ["MagicChf","Magic Chef",[]],
+  ["Magikitn","Magikitch'n (Middleby)",["211"]],
+  ["Manitowc","Manitowoc",["399"]],
+  ["Marco","Marco (Middleby)",[]],
+  ["Mars","Mars Air Systems",["049","082"]],
+  ["Marsal","Marsal (Middleby)",["840"]],
+  ["MastrBlt","Master-Bilt",["050"]],
+  ["MdbyMrsh","Middleby Marshall",["961"]],
+  ["Meiko","Meiko",["112"]],
+  ["Merco","Merco",["134"]],
+  ["Merryche","Merrychef",[]],
+  ["Merrychf","Merrychef (Welbilt)",["624"]],
+  ["Metro","Metro",["001","560","924"]],
+  ["MicroMat","Micro Matic",["091","702","711"]],
+  ["Midea","Midea",["966"]],
+  ["Migali","Migali",["338"]],
+  ["Mikasa","Mikasa Hospitality",["106"]],
+  ["Moffat","Moffat",["445"]],
+  ["Montague","Montague",["846"]],
+  ["MoyerDbl","Moyer Diebel",["374"]],
+  // ── N ──
+  ["NatPub","National Public Seating",[]],
+  ["Nemco","Nemco",["128"]],
+  ["NewAge","New Age",["098"]],
+  ["Nieco","Nieco LLC (Middleby)",[]],
+  ["Norlake","Norlake",["378"]],
+  ["Notrax","Notrax",[]],
+  ["Nu-Vu","NU-VU (Middleby)",["073"]],
+  ["Nuova","Nuova Simonelli",["743"]],
+  // ── O ──
+  ["Oakst","Oak Street",[]],
+  ["Ojeda","Ojeda USA",["415"]],
+  ["OmcanUSA","Omcan USA",["390"]],
+  ["Oventn","Ovention",["857"]],
+  // ── P ──
+  ["Panasonc","Panasonic",["182","517"]],
+  ["Perfectf","Perfect Fry (Middleby)",[]],
+  ["Perlick","Perlick",["199"]],
+  ["Pitco","Pitco (Middleby)",["169","314"]],
+  ["Prince","Prince Castle",["005"]],
+  // ── Q ──
+  ["QUIKNCR","Quik N Crispy",["869"]],
+  ["Quantum","Quantum",["688"]],
+  // ── R ──
+  ["RATIONAL","RATIONAL",["703"]],
+  ["Rancilio","Rancilio",["019"]],
+  ["Randell","Randell",[]],
+  ["Ref X","Refrigeration X",[]],
+  ["Resfab","Resfab",["911"]],
+  ["Revent","Revent",["682"]],
+  ["RobotCp","Robot Coupe",["126"]],
+  ["Rotisol","Rotisol USA",["481"]],
+  ["Rubbermd","Rubbermaid",["007"]],
+  // ── S ──
+  ["SERVWARE","Serv-Ware",[]],
+  ["SJCR","San Jamar",["094"]],
+  ["SKYFOOD","Skyfood",["248"]],
+  ["Salvajor","Salvajor",["471"]],
+  ["Saniserv","SaniServ",["636"]],
+  ["Scotsman","Scotsman",["044"]],
+  ["Seco","SecoSelect",[]],
+  ["ServIdea","Service Ideas",[]],
+  ["Server","Server Products",["003"]],
+  ["Sharp","Sharp",["279"]],
+  ["SilverKg","Silver King",["086"]],
+  ["Sirman","SIRMAN",[]],
+  ["Sobend","Southbend (Middleby)",["348","972"]],
+  ["Spaceman","Spaceman",["834"]],
+  ["SpringUS","Spring USA",[]],
+  ["Star","Star (Middleby)",["062"]],
+  ["Steelite","Steelite",["706"]],
+  ["Stoeltng","Stoelting",["217"]],
+  ["Struccon","Structural Concepts",["529"]],
+  ["Summitco","Summit",["162","208","498"]],
+  ["Synesso","Synesso (Middleby)",["729"]],
+  // ── T ──
+  ["T&S","T&S Brass",["064"]],
+  ["TSS","10 Strawberry St",[]],
+  ["THUNDERG","Thunder Group",["438"]],
+  ["TRUE","True Mfg. - General Foodservice",["235","278","479","571","588","597","598","604","695","698","928","978"]],
+  ["TRUEICE","True Mfg. - Ice Makers",[]],
+  ["TRUEMRCH","True Mfg. - Retail Merchandisers",[]],
+  ["Tablecrf","TableCraft Products",["229"]],
+  ["TaylorCo","Taylor Company (Middleby)",["432"]],
+  ["Tayloren","Taylor Precision",["383"]],
+  ["Terry","Terry (Middleby)",[]],
+  ["Toastmas","Toastmaster (Middleby)",[]],
+  ["Tortilla","Tortilla Masters Equipment",["930"]],
+  ["Townequi","Town",["296"]],
+  ["Traulsen","Traulsen",["206"]],
+  ["TrboChef","TurboChef (Middleby)",["707"]],
+  ["TrueBar","True Mfg. - Premier Bar",["604"]],
+  ["TrueRet","True Mfg. - Specialty Display",[]],
+  ["TurboAir","Turbo Air",["083","266","819"]],
+  ["Turbochf","TurboChef (Middleby)",[]],
+  ["Tuxton","Tuxton",["424"]],
+  // ── U ──
+  ["U-Line","U-Line Corporation (Middleby)",["663"]],
+  ["UNOX USA","UNOX USA",["971"]],
+  ["USRBrand","USR Brands",[]],
+  ["Ultrafry","Ultrafryer (Middleby)",["685"]],
+  ["Univex","Univex",["071"]],
+  // ── V ──
+  ["VITO","Vito Fryfilter, Inc.",["074"]],
+  ["VacMast","VacMaster",["953"]],
+  ["Valpro","Valpro",["970"]],
+  ["Varimixr","Varimixer (Middleby)",["147"]],
+  ["Veetsan","Veetsan Star",[]],
+  ["Victory","Victory",["218"]],
+  ["Vita-Mix","Vitamix",["026","491","967"]],
+  ["Vollrath","Vollrath",["175","907"]],
+  ["Vulcan","Vulcan",["207"]],
+  // ── W ──
+  ["Waring","Waring",["141","430"]],
+  ["Wells","Wells (Middleby)",["439"]],
+  ["WilCurti","Curtis",[]],
+  ["WinHolt","Winholt",["145"]],
+  ["Winco","Winco",["080"]],
+  ["Wolf","Wolf",["290","581","626"]],
+  // ── X ──
+  ["XLTOVENS","XLT Ovens",[]],
+  // ── Z / misc ──
+  ["ZHenckel","Zwilling",["103","645","875","884","901","902"]],
+  ["Zumex","Zumex",["630"]],
+  ["chefwork","Chef Works",[]],
+  ["infrico","Infrico USA",["746"]],
+];
+
+// Build lookup maps
+const prefixMap = {};
+const nickFullMap = {};
+MFR_DB.forEach(([nick, full, prefixes]) => {
+  nickFullMap[nick] = full;
+  prefixes.forEach(p => prefixMap[p] = nick);
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SUFFIX DETECTION
+// ═══════════════════════════════════════════════════════════════════════════
+const GAS_SUFFIXES  = ['NG','NAT','LP','PROP','PROPANE','LPG','NATURAL GAS','NATURAL'];
+const VOLT_SUFFIXES = ['120','208','240','480','208/240','120/208','120V','208V','240V'];
+const OTHER_SUFFIXES= ['LH','RH','LEFT HINGE','RIGHT HINGE','1PH','3PH','1 PH','3 PH'];
+
+function detectAndStrip(rawModel) {
+  // rawModel may have suffixes separated by spaces
+  const parts = rawModel.trim().split(/\s+/);
+  if (parts.length === 1) return { model: rawModel, stripped: [], gasHint: null, voltHint: null };
+
+  const base = parts[0];
+  const rest = parts.slice(1).join(' ').toUpperCase();
+
+  let gasHint  = null;
+  let voltHint = null;
+  const stripped = [];
+
+  parts.slice(1).forEach(p => {
+    const up = p.toUpperCase();
+    if (GAS_SUFFIXES.includes(up)) {
+      gasHint = (up === 'LP' || up === 'PROP' || up === 'PROPANE' || up === 'LPG') ? 'LP' : 'NG';
+      stripped.push({ type: 'gas', val: p });
+    } else if (VOLT_SUFFIXES.includes(up) || VOLT_SUFFIXES.includes(up.replace('V',''))) {
+      voltHint = up.replace('V','');
+      stripped.push({ type: 'volt', val: p });
+    } else if (OTHER_SUFFIXES.includes(up)) {
+      stripped.push({ type: 'other', val: p });
+    }
+  });
+
+  // Only strip if we recognized ALL suffix parts
+  const recognizedCount = stripped.length;
+  const suffixCount = parts.length - 1;
+  const cleanModel = recognizedCount > 0 ? base : rawModel;
+
+  return { model: cleanModel, stripped, gasHint, voltHint };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════
+let state = {
+  projectInfo: {},
+  items: [],
+  gasType: 'NG',
+  voltType: '120',
+  csvOutput: '',
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+function setStep(n) {
+  [1,2,3,4].forEach(i => {
+    const el = document.getElementById('step'+i);
+    el.classList.remove('active','done');
+    if (i < n) el.classList.add('done');
+    if (i === n) el.classList.add('active');
+  });
+}
+
+function showAlert(type, msg) {
+  const el = document.getElementById('alertBanner');
+  const txt = document.getElementById('alertText');
+  el.className = 'alert show alert-' + type;
+  txt.textContent = msg;
+}
+
+function getCells(row) {
+  const cells = row.querySelectorAll('Cell');
+  const result = [];
+  let lastIdx = 0;
+  cells.forEach(cell => {
+    const idxAttr = cell.getAttribute('ss:Index');
+    if (idxAttr) {
+      const idx = parseInt(idxAttr) - 1;
+      while (result.length < idx) result.push('');
+      lastIdx = idx;
+    } else {
+      lastIdx = result.length;
+    }
+    const data = cell.querySelector('Data');
+    result[lastIdx] = data ? data.textContent.trim() : '';
+  });
+  return result;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DROP ZONE
+// ═══════════════════════════════════════════════════════════════════════════
+const dropZone  = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('over'); if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', e => { if (e.target.files[0]) processFile(e.target.files[0]); });
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PARSE NAV XML
+// ═══════════════════════════════════════════════════════════════════════════
+function processFile(file) {
+  showAlert('warn', 'Reading ' + file.name + '...');
+  const reader = new FileReader();
+  reader.onload = e => parseNAV(e.target.result, file.name);
+  reader.readAsText(file);
+}
+
+function parseNAV(xml, filename) {
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xml, 'application/xml');
+    const sheets = doc.querySelectorAll('Worksheet');
+
+    // ── Extract project info from General sheet
+    const info = {};
+    sheets.forEach(ws => {
+      const name = ws.getAttribute('ss:Name') || '';
+      if (name === 'General') {
+        const rows = ws.querySelectorAll('Row');
+        rows.forEach(row => {
+          const cells = getCells(row);
+          if (cells.length >= 2 && cells[0] && cells[1]) {
+            info[cells[0]] = cells[1];
+          }
+        });
+      }
+      if (name === 'Shipping and Billing') {
+        let currentSection = '';
+        const rows = ws.querySelectorAll('Row');
+        rows.forEach(row => {
+          const cells = getCells(row);
+          if (!cells[0] && !cells[1]) return;
+          if (cells[0] === 'Ship-to') { currentSection = 'shipto'; return; }
+          if (cells[0] === 'Bill-to') { currentSection = 'billto'; return; }
+          if (currentSection === 'shipto') {
+            if (cells[0] === 'Name')    info['ShipToName']    = cells[1];
+            if (cells[0] === 'Address') info['ShipToAddress'] = cells[1];
+            if (cells[0] === 'City')    info['ShipToCity']    = cells[1];
+            if (cells[0] === 'State')   info['ShipToState']   = cells[1];
+            if (cells[0] === 'ZIP Code') info['ShipToZip']   = cells[1];
+          }
+        });
+      }
+      if (name === 'Invoice Details') {
+        const rows = ws.querySelectorAll('Row');
+        rows.forEach(row => {
+          const cells = getCells(row);
+          if (cells.length >= 2) {
+            if (cells[0] === 'Tax Liable')       info['TaxLiable']       = cells[1];
+            if (cells[0] === 'Tax Area Code')     info['TaxAreaCode']     = cells[1];
+            if (cells[0] === 'Tax Exemption No.') info['TaxExemptionNo']  = cells[1];
+          }
+        });
+      }
+    });
+
+    // Extract quote number from doc title or General sheet
+    const docTitle = info['Edit - Sales Quote - 805485 ∙ Orval Inc'] || '';
+    const quoteMatch = (filename + ' ' + (info['Your Reference'] || '')).match(/(\d{5,6})/);
+    info['QuoteNo'] = quoteMatch ? quoteMatch[1] : filename.replace(/[^0-9]/g,'').slice(0,6);
+
+    state.projectInfo = info;
+
+    // ── Find line items sheet
+    let targetSheet = null;
+    let headerRowIdx = -1;
+    sheets.forEach(ws => {
+      const rows = ws.querySelectorAll('Row');
+      rows.forEach((row, ri) => {
+        const cells = getCells(row);
+        if (cells.includes('Type') && cells.includes('No.') && cells.includes('Quantity')) {
+          targetSheet = ws; headerRowIdx = ri;
+        }
+      });
+    });
+
+    if (!targetSheet) {
+      showAlert('err', 'Could not find line items. Is this a NAV Sales Quote XML export?');
+      return;
+    }
+
+    const rows = targetSheet.querySelectorAll('Row');
+    const headers = getCells(rows[headerRowIdx]);
+    const col = h => headers.indexOf(h);
+
+    // ── Parse items
+    const rawItems = [];
+    let autoLine = 0;
+
+    for (let i = headerRowIdx + 1; i < rows.length; i++) {
+      const cells = getCells(rows[i]);
+      if (!cells[col('Type')] || cells[col('Type')] !== 'Item') continue;
+
+      const navSKU   = cells[col('No.')] || '';
+      const vendorMdl= cells[col('Katom Vendor Item No.')] || '';
+      const bpRaw    = cells[col('Blueprint No.')] || '';
+      const desc     = cells[col('Description')] || '';
+      const qty      = parseFloat(cells[col('Quantity')] || '1') || 1;
+      const price    = parseFloat(cells[col('Unit Price Excl. Tax')] || '0') || 0;
+
+      if (!navSKU) continue;
+
+      // Blueprint number — assign chronologically if missing
+      let lineNum;
+      if (bpRaw && bpRaw !== '0') {
+        lineNum = parseInt(bpRaw);
+      } else {
+        autoLine++;
+        lineNum = autoLine;
+      }
+
+      // Extract prefix
+      const prefixMatch = navSKU.match(/^(\d+)-/);
+      const prefix   = prefixMatch ? prefixMatch[1] : '';
+      const nickname = prefix ? prefixMap[prefix] || null : null;
+
+      // Strip and detect suffixes from vendor model
+      const rawModel = vendorMdl || navSKU.replace(/^\d+-/, '');
+      const { model, stripped, gasHint, voltHint } = detectAndStrip(rawModel);
+
+      rawItems.push({ navSKU, prefix, rawModel, model, stripped, gasHint, voltHint, bpNum: lineNum, desc, qty, price, nickname });
+    }
+
+    if (rawItems.length === 0) {
+      showAlert('err', 'No line items found. Please check the file.');
+      return;
+    }
+
+    state.items = rawItems;
+
+    // ── Auto-detect gas and voltage
+    const gasHints  = rawItems.filter(i => i.gasHint).map(i => i.gasHint);
+    const voltHints = rawItems.filter(i => i.voltHint).map(i => i.voltHint);
+
+    const gasMode = gasHints.length > 0
+      ? (gasHints.filter(g => g === 'LP').length > gasHints.filter(g => g === 'NG').length ? 'LP' : 'NG')
+      : 'NONE';
+
+    // Most common voltage
+    const voltCounts = {};
+    voltHints.forEach(v => voltCounts[v] = (voltCounts[v]||0)+1);
+    const topVolt = Object.keys(voltCounts).sort((a,b) => voltCounts[b]-voltCounts[a])[0] || '120';
+
+    document.getElementById('gasSelect').value  = gasMode;
+    document.getElementById('voltSelect').value = topVolt;
+    state.gasType = gasMode;
+    state.voltType = topVolt;
+
+    const gasDetEl  = document.getElementById('gasDetected');
+    const voltDetEl = document.getElementById('voltDetected');
+    if (gasHints.length > 0) {
+      gasDetEl.textContent = '✓ Auto-detected from ' + gasHints.length + ' item(s)';
+      gasDetEl.className = 'detected-tag';
+    } else {
+      gasDetEl.textContent = 'Not detected — no gas items found';
+      gasDetEl.className = 'detected-tag not-found';
+    }
+    if (voltHints.length > 0) {
+      voltDetEl.textContent = '✓ Auto-detected: ' + topVolt + 'v on ' + voltHints.length + ' item(s)';
+      voltDetEl.className = 'detected-tag';
+    } else {
+      voltDetEl.textContent = 'Not detected in models';
+      voltDetEl.className = 'detected-tag not-found';
+    }
+
+    showAlert('ok', 'Parsed ' + rawItems.length + ' line items from "' + filename + '"');
+    renderReview();
+    setStep(2);
+    document.getElementById('reviewSection').classList.add('show');
+
+  } catch(err) {
+    showAlert('err', 'Parse error: ' + err.message);
+    console.error(err);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RENDER REVIEW
+// ═══════════════════════════════════════════════════════════════════════════
+function renderReview() {
+  const info = state.projectInfo;
+  const items = state.items;
+
+  // ── Project info grid
+  const shipAddr = [info['ShipToAddress'], info['ShipToCity'], info['ShipToState'], info['ShipToZip']].filter(Boolean).join(', ');
+  const taxExempt = info['TaxLiable'] === 'No' || info['TaxExemptionNo'];
+  const taxDisplay = taxExempt
+    ? 'Exempt' + (info['TaxExemptionNo'] ? ' — #' + info['TaxExemptionNo'] : '')
+    : (info['TaxAreaCode'] ? '⚠ Verify: ' + info['TaxAreaCode'] : 'Unknown');
+
+  document.getElementById('quoteNumBadge').textContent = 'Quote #' + (info['QuoteNo'] || '—');
+
+  document.getElementById('infoGrid').innerHTML = `
+    <div class="info-field">
+      <div class="info-label">Quote Number</div>
+      <div class="info-value mono accent">${info['QuoteNo'] || '—'}</div>
+    </div>
+    <div class="info-field span2">
+      <div class="info-label">Customer / Project Name</div>
+      <div class="info-value">${info['Customer Name'] || '—'} &nbsp;·&nbsp; <span style="color:var(--ink2)">${info['Your Reference'] || '—'}</span></div>
+    </div>
+    <div class="info-field span3">
+      <div class="info-label">Ship-To Address</div>
+      <div class="info-value">${shipAddr || info['Address'] || '—'}</div>
+    </div>
+    <div class="info-field">
+      <div class="info-label">Salesperson</div>
+      <div class="info-value mono">${info['Salesperson Code'] || '—'}</div>
+    </div>
+    <div class="info-field">
+      <div class="info-label">Sales Tax</div>
+      <div class="info-value ${taxExempt ? 'green' : 'amber'}">${taxDisplay}</div>
+    </div>
+    <div class="info-field">
+      <div class="info-label">Freight</div>
+      <div class="info-value amber">Enter manually in AQ</div>
+    </div>
+  `;
+
+  // ── Summary bar
+  const total   = items.length;
+  const mapped  = items.filter(i => i.nickname).length;
+  const flagged = items.filter(i => i.stripped.length > 0).length;
+  const unknown = items.filter(i => !i.nickname).length;
+
+  document.getElementById('sumTotal').textContent   = total;
+  document.getElementById('sumMapped').textContent  = mapped;
+  document.getElementById('sumFlagged').textContent = flagged;
+  document.getElementById('sumUnknown').textContent = unknown;
+  document.getElementById('summaryBar').classList.add('show');
+
+  // ── Line items table
+  const tbody = document.getElementById('lineBody');
+  tbody.innerHTML = '';
+
+  items.forEach(item => {
+    const tr = document.createElement('tr');
+    if (!item.nickname) tr.className = 'row-unknown';
+
+    // Status tag
+    let statusTag = '';
+    if (!item.nickname) {
+      statusTag = `<span class="tag tag-red">⚠ Unknown</span>`;
+    } else if (item.stripped.length > 0) {
+      statusTag = `<span class="tag tag-amber">⚑ Needs AQ Selection</span>`;
+    } else {
+      statusTag = `<span class="tag tag-green">✓ Ready</span>`;
+    }
+
+    // Stripped tags
+    const strippedTags = item.stripped.map(s => {
+      const cls = s.type === 'gas' ? 'tag-amber' : s.type === 'volt' ? 'tag-blue' : 'tag-gray';
+      const icon = s.type === 'gas' ? '🔥' : s.type === 'volt' ? '⚡' : '↩';
+      return `<span class="tag ${cls}">${icon} ${s.val}</span>`;
+    }).join(' ');
+
+    tr.innerHTML = `
+      <td class="td-line">${item.bpNum}</td>
+      <td class="td-mfr">${item.nickname || ('? ' + (item.prefix || 'no prefix'))}</td>
+      <td class="td-model">${item.model}</td>
+      <td>${strippedTags || '<span style="color:var(--ink3);font-size:11px;">—</span>'}</td>
+      <td class="td-qty">${item.qty}</td>
+      <td class="td-price">$${item.price.toFixed(2)}</td>
+      <td>${statusTag}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // ── Unknown prefixes panel
+  const unknownPrefixes = [...new Set(items.filter(i => !i.nickname && i.prefix).map(i => i.prefix))];
+  const panel = document.getElementById('unknownPanel');
+  const body  = document.getElementById('unknownBody');
+
+  if (unknownPrefixes.length > 0) {
+    panel.classList.add('show');
+    body.innerHTML = '';
+    unknownPrefixes.forEach(prefix => {
+      const ex = items.find(i => i.prefix === prefix);
+      const div = document.createElement('div');
+      div.className = 'unknown-row';
+      div.innerHTML = `
+        <span class="unknown-prefix-badge">${prefix}</span>
+        <span class="unknown-example">e.g. ${ex ? ex.model.substring(0,20) : '?'}</span>
+        <input class="unknown-input" type="text" placeholder="AQ Nickname..." data-prefix="${prefix}" id="unk-${prefix}">
+        <span class="unknown-resolved" id="unk-res-${prefix}"></span>
+      `;
+      body.appendChild(div);
+
+      document.getElementById('unk-'+prefix).addEventListener('input', e => {
+        const val = e.target.value.trim();
+        const full = nickFullMap[val];
+        document.getElementById('unk-res-'+prefix).textContent = full ? '✓ ' + full : '';
+        checkCanGenerate();
+      });
+    });
+    document.getElementById('generateBtn').disabled = true;
+  } else {
+    panel.classList.remove('show');
+    document.getElementById('generateBtn').disabled = false;
+  }
+
+  setStep(3);
+}
+
+function checkCanGenerate() {
+  const inputs = document.querySelectorAll('.unknown-input');
+  const allFilled = [...inputs].every(i => i.value.trim().length > 0);
+  document.getElementById('generateBtn').disabled = !allFilled;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GENERATE
+// ═══════════════════════════════════════════════════════════════════════════
+document.getElementById('generateBtn').addEventListener('click', generate);
+document.getElementById('gasSelect').addEventListener('change', e => state.gasType = e.target.value);
+document.getElementById('voltSelect').addEventListener('change', e => state.voltType = e.target.value);
+
+function generate() {
+  // Apply manual nickname overrides
+  document.querySelectorAll('.unknown-input').forEach(inp => {
+    const prefix = inp.getAttribute('data-prefix');
+    const nick   = inp.value.trim();
+    if (prefix && nick) prefixMap[prefix] = nick;
+  });
+
+  // Re-resolve
+  state.items.forEach(item => {
+    if (!item.nickname && item.prefix) item.nickname = prefixMap[item.prefix] || 'UNKNOWN';
+  });
+
+  // Build AQCSV
+  const lines = [];
+  const grouped = {};
+  state.items.forEach(item => {
+    const k = item.bpNum;
+    if (!grouped[k]) grouped[k] = [];
+    grouped[k].push(item);
+  });
+
+  const flagged = [];
+
+  Object.keys(grouped).sort((a,b) => parseInt(a)-parseInt(b)).forEach(lineNum => {
+    grouped[lineNum].forEach((item, idx) => {
+      const nick  = item.nickname || 'UNKNOWN';
+      const model = item.model.replace(/,/g,'');
+      const price = item.price.toFixed(2);
+      // Main line
+      lines.push(`D,${lineNum},0,${nick},${model},${item.qty},,${price}`);
+      // Manufacturer sub-line (hidden in AQ on customer export)
+      lines.push(`D,${lineNum},10,${nick},,,${nickFullMap[nick] || nick},0.00`);
+
+      // Flag items that need manual AQ selection
+      if (item.stripped.length > 0) {
+        item.stripped.forEach(s => {
+          flagged.push({ lineNum, nick, model, type: s.type, val: s.val });
+        });
+      }
+    });
+  });
+
+  state.csvOutput = lines.join('\r\n');
+
+  // ── Render checklist
+  const cl = document.getElementById('checklistBody');
+  cl.innerHTML = '';
+
+  // Project setup section
+  const setupItems = [
+    { label: 'Create new project in AQ', sub: 'Project name: ' + (state.projectInfo['QuoteNo'] || '—') + ' — ' + (state.projectInfo['Your Reference'] || state.projectInfo['Customer Name'] || '') },
+    { label: 'Set ship-to address', sub: [state.projectInfo['ShipToAddress'], state.projectInfo['ShipToCity'], state.projectInfo['ShipToState'], state.projectInfo['ShipToZip']].filter(Boolean).join(', ') || state.projectInfo['Address'] || 'See NAV quote' },
+    { label: 'Enter freight amount', sub: 'Pull from NAV quote — cannot be auto-imported' },
+    {
+      label: state.projectInfo['TaxLiable'] === 'No' || state.projectInfo['TaxExemptionNo']
+        ? 'Confirm tax exempt status'
+        : 'Set sales tax',
+      sub: state.projectInfo['TaxExemptionNo']
+        ? 'Tax Exempt — Exemption #' + state.projectInfo['TaxExemptionNo']
+        : (state.projectInfo['TaxAreaCode'] ? 'Tax Area: ' + state.projectInfo['TaxAreaCode'] : 'Verify in NAV')
+    },
+  ];
+
+  const setupTitle = document.createElement('div');
+  setupTitle.className = 'checklist-section-title';
+  setupTitle.textContent = 'Project Setup in AQ';
+  cl.appendChild(setupTitle);
+
+  setupItems.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'checklist-item';
+    div.innerHTML = `
+      <div class="checklist-check" onclick="this.classList.toggle('checked')"></div>
+      <div class="checklist-text"><strong>${s.label}</strong><div class="sub">${s.sub}</div></div>
+    `;
+    cl.appendChild(div);
+  });
+
+  // Manual selections section
+  if (flagged.length > 0) {
+    const selTitle = document.createElement('div');
+    selTitle.className = 'checklist-section-title';
+    selTitle.textContent = 'Manual Selections Required After Import';
+    cl.appendChild(selTitle);
+
+    flagged.forEach(f => {
+      const icon = f.type === 'gas' ? '🔥' : f.type === 'volt' ? '⚡' : '↩';
+      const typeLabel = f.type === 'gas' ? 'Gas type' : f.type === 'volt' ? 'Voltage' : 'Option';
+      const div = document.createElement('div');
+      div.className = 'checklist-item flagged';
+      div.innerHTML = `
+        <div class="checklist-check" onclick="this.classList.toggle('checked')"></div>
+        <div class="checklist-text">
+          <strong>Line ${f.lineNum} &nbsp;·&nbsp; ${f.nick} &nbsp;·&nbsp; ${f.model}</strong>
+          <div class="sub">${icon} ${typeLabel}: <strong>${f.val}</strong> was stripped — select in AQ after import</div>
+        </div>
+      `;
+      cl.appendChild(div);
+    });
+  }
+
+  // Render CSV
+  document.getElementById('csvBox').textContent = state.csvOutput;
+  document.getElementById('csvLineCount').textContent = lines.length + ' lines';
+
+  // Show output
+  document.getElementById('outputSection').classList.add('show');
+  document.getElementById('downloadBtn').style.display = 'inline-block';
+  document.getElementById('printBtn').style.display = 'inline-block';
+  setStep(4);
+
+  // Scroll to output
+  setTimeout(() => document.getElementById('checklistCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DOWNLOAD + PRINT
+// ═══════════════════════════════════════════════════════════════════════════
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const fn = 'Quote_' + (state.projectInfo['QuoteNo'] || 'export') + '_AQ.csv';
+  const blob = new Blob([state.csvOutput], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = fn; a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RESET
+// ═══════════════════════════════════════════════════════════════════════════
+function reset() {
+  state = { projectInfo: {}, items: [], gasType: 'NG', voltType: '120', csvOutput: '' };
+  fileInput.value = '';
+  document.getElementById('reviewSection').classList.remove('show');
+  document.getElementById('outputSection').classList.remove('show');
+  document.getElementById('summaryBar').classList.remove('show');
+  document.getElementById('alertBanner').classList.remove('show');
+  document.getElementById('downloadBtn').style.display = 'none';
+  document.getElementById('printBtn').style.display = 'none';
+  setStep(1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.getElementById('resetBtn').addEventListener('click', reset);
+document.getElementById('resetBtn2').addEventListener('click', reset);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PASSWORD GATE
+// ═══════════════════════════════════════════════════════════════════════════
+(function() {
+  const PASS = 'nort2025';
+  const SESSION_KEY = 'np_auth';
+
+  function unlock() {
+    document.getElementById('passwordGate').classList.add('hidden');
+  }
+
+  // Already authenticated this session?
+  if (sessionStorage.getItem(SESSION_KEY) === '1') { unlock(); return; }
+
+  const input = document.getElementById('gateInput');
+  const btn   = document.getElementById('gateBtn');
+  const err   = document.getElementById('gateError');
+
+  function attempt() {
+    if (input.value === PASS) {
+      sessionStorage.setItem(SESSION_KEY, '1');
+      unlock();
+    } else {
+      err.textContent = 'Incorrect password.';
+      input.classList.add('shake');
+      input.value = '';
+      setTimeout(() => input.classList.remove('shake'), 400);
+      setTimeout(() => err.textContent = '', 2500);
+    }
+  }
+
+  btn.addEventListener('click', attempt);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') attempt(); });
+  input.focus();
+})();
+
+</script>
+</body>
+</html>
